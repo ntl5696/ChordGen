@@ -80,7 +80,10 @@ export default function App() {
   return (
     <main>
       <div className="top-bar">
-        <h1>ChordGen</h1>
+        <h1>
+          <img className="brand-guitar" src="/chordgen-icon.png" alt="" />
+          <span className="brand-name"><span className="brand-chord">Chord</span><span className="brand-gen">gen</span></span>
+        </h1>
         <button
           type="button"
           className="theme-toggle"

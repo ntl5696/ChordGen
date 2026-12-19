@@ -10,6 +10,18 @@
 // Key-specific open-string voicings live in `rootShapes` (keyed by pitch class 0..11).
 
 export const CUSTOM_CHORD_VOICINGS = {
+  m: {
+    rootShapes: {
+      0: [
+        {
+          frets: [-1, 3, 5, 5, 4, 3],
+          fingers: [0, 1, 3, 4, 2, 1],
+          barres: [{ fret: 3, from: 1, to: 5, finger: 1 }],
+        },
+      ],
+    },
+  },
+
   'maj7#11': {
     rootShapes: {
       0: [

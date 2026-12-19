@@ -242,9 +242,6 @@ function extractBarres(pos, baseFret) {
 
 export function dbVoicings(pc, typeId) {
   const custom = getCustomVoicings(pc, typeId);
-  if (custom && custom.length > 0) {
-    return custom;
-  }
 
   const meta = getChordTypeMeta(typeId);
   const dbKey = DB_KEYS[pc];
@@ -255,12 +252,14 @@ export function dbVoicings(pc, typeId) {
 
   if (!found || !found.positions?.length) {
     if (typeId === '' || typeId === 'm' || typeId === 'dim') {
-      return voicings(pc, meta.base === 'dim' ? 'dim' : meta.base);
+      const fallback = voicings(pc, meta.base === 'dim' ? 'dim' : meta.base);
+      return custom && custom.length > 0 ? [...custom, ...fallback] : fallback;
     }
-    return generateVoicingsFromTonal(pc, typeId);
+    const generated = generateVoicingsFromTonal(pc, typeId);
+    return custom && custom.length > 0 ? [...custom, ...generated] : generated;
   }
 
-  return found.positions.map((pos) => {
+  const databasePositions = found.positions.map((pos) => {
     const baseFret = pos.baseFret || 1;
     const frets = pos.frets.map((f) => (f <= 0 ? f : baseFret + f - 1));
     const fingers = pos.fingers
@@ -273,6 +272,17 @@ export function dbVoicings(pc, typeId) {
       barres,
     };
   });
+
+  if (!custom?.length) return databasePositions;
+
+  const seen = new Set(databasePositions.map((v) => v.frets.join(',')));
+  const uniqueCustom = custom.filter((v) => {
+    const key = v.frets.join(',');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return [...uniqueCustom, ...databasePositions];
 }
 
 const MAJOR = [

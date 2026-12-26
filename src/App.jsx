@@ -11,6 +11,7 @@ import {
   strumChord,
   generateCompatibleChords,
 } from './utils/musicTheory';
+import { STRING_SETS, getTriad, getTriadVoicings } from './utils/triads';
 import './App.css';
 
 const DISPLAY_MODES = [
@@ -18,6 +19,24 @@ const DISPLAY_MODES = [
   { id: 'notes', label: 'Notes' },
   { id: 'degrees', label: 'Degrees' },
 ];
+
+function StringSetPicker({ value, onChange }) {
+  return (
+    <div className="mode-toggle" role="group" aria-label="Triad strings">
+      {STRING_SETS.map((set) => (
+        <button
+          key={set.first}
+          type="button"
+          className="mode-btn"
+          aria-pressed={value === set.first}
+          onClick={() => onChange(set.first)}
+        >
+          {set.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function App() {
   const [root, setRoot] = useState(7); // G
@@ -28,7 +47,9 @@ export default function App() {
   const [isDark, setIsDark] = useState(() => localStorage.getItem('chordgen-theme') === 'dark');
   const [genCount, setGenCount] = useState(4);
   const [includeTriads, setIncludeTriads] = useState(false);
-  const [genResult, setGenResult] = useState(() => generateCompatibleChords('G', 4));
+  const [stringSet, setStringSet] = useState(3); // G B e
+  const [keyAsTriads, setKeyAsTriads] = useState(false);
+  const [genResult, setGenResult] = useState(() => generateCompatibleChords(7, '', 4));
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
@@ -45,19 +66,17 @@ export default function App() {
 
   const handleGenerate = (e) => {
     e.preventDefault();
-    setGenResult(generateCompatibleChords(selectedName, genCount, includeTriads));
-  };
-
-  const handleIncludeTriads = (e) => {
-    const checked = e.target.checked;
-    setIncludeTriads(checked);
-    setGenResult(generateCompatibleChords(selectedName, genCount, checked));
+    setGenResult(generateCompatibleChords(root, chordType, genCount));
   };
 
   const selectedVoicings = dbVoicings(root, chordType);
   const selectedShapeIdx = selectedVoicings.length
     ? (vIdx[selectedName] || 0) % selectedVoicings.length
     : 0;
+
+  const triad = getTriad(root, chordType);
+  const triadName = triad && `${SH[root]}${triad.suffix}`;
+  const triadVoicings = getTriadVoicings(root, chordType, stringSet);
 
   const selectShape = (id, idx) => {
     setVIdx((prev) => ({ ...prev, [id]: idx }));
@@ -276,6 +295,46 @@ export default function App() {
         )}
       </section>
 
+      <section aria-labelledby="h-triads">
+        <h2 id="h-triads">Triads</h2>
+        {triad ? (
+          <>
+            <p className="sub">
+              {triadName === selectedName
+                ? `${selectedName} as small three-note shapes.`
+                : `${selectedName} is built on ${triadName}. Play these small shapes in its place, or over it.`}{' '}
+              Each inversion puts a different note at the bottom.
+            </p>
+            <div className="triad-controls">
+              <StringSetPicker value={stringSet} onChange={setStringSet} />
+            </div>
+            <div className="grid">
+              {triadVoicings.map((v) => (
+                <div key={v.label} className="chord">
+                  <div className="cname">{triadName}</div>
+                  <div className="role">{v.label}</div>
+                  <FretboardDiagram
+                    voicing={v}
+                    rootPc={root}
+                    displayMode={displayMode}
+                    noteNames={selectedDetails.noteNames}
+                    degreeByOffset={selectedDetails.degreeByOffset}
+                    ariaLabel={`${triadName} triad, ${v.label}`}
+                  />
+                  <div className="acts">
+                    <button type="button" onClick={() => strumChord(v)}>
+                      Play
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p className="sub">{selectedName} has no 3rd, so it isn’t built on a triad.</p>
+        )}
+      </section>
+
       <section aria-labelledby="h-keys">
         <h2 id="h-keys">Keys that use this chord</h2>
         <p className="sub">
@@ -299,17 +358,45 @@ export default function App() {
       <section aria-labelledby="h-chords">
         <h2 id="h-chords">Chords in {K.label}</h2>
         <p className="sub">Tap Play to hear a strum. Use Other shape to see a different fingering.</p>
+        <div className="triad-controls">
+          <div className="mode-toggle" role="group" aria-label="Shapes in this key">
+            <button
+              type="button"
+              className="mode-btn"
+              aria-pressed={!keyAsTriads}
+              onClick={() => setKeyAsTriads(false)}
+            >
+              Full chords
+            </button>
+            <button
+              type="button"
+              className="mode-btn"
+              aria-pressed={keyAsTriads}
+              onClick={() => setKeyAsTriads(true)}
+            >
+              Triads
+            </button>
+          </div>
+          {keyAsTriads && <StringSetPicker value={stringSet} onChange={setStringSet} />}
+        </div>
         <div className="grid">
           {K.deg.map((c, i) => {
-            const vs = dbVoicings(c.pc, c.q);
+            // Lowest shape first, so the key's triads sit close together on the neck
+            const vs = keyAsTriads
+              ? getTriadVoicings(c.pc, c.q, stringSet).sort(
+                  (a, b) => Math.max(...a.frets) - Math.max(...b.frets)
+                )
+              : dbVoicings(c.pc, c.q);
+            const shapeId = keyAsTriads ? `triad-${c.name}` : c.name;
             const details = getChordDetails(c.pc, c.q);
-            const n = (vIdx[c.name] || 0) % vs.length;
+            const n = (vIdx[shapeId] || 0) % vs.length;
             return (
               <div key={c.name} className={`chord${i === K.d ? ' me' : ''}`}>
                 <div className="cname">{c.name}</div>
                 <div className="role">
                   {i === K.d ? 'your chord, ' : ''}
                   {c.rn}
+                  {keyAsTriads && `, ${vs[n].label}`}
                 </div>
                 <FretboardDiagram
                   voicing={vs[n]}
@@ -324,7 +411,7 @@ export default function App() {
                     Play
                   </button>
                   {vs.length > 1 && (
-                    <button type="button" onClick={() => cycleShape(c.name, vs.length)}>
+                    <button type="button" onClick={() => cycleShape(shapeId, vs.length)}>
                       Other shape
                     </button>
                   )}
@@ -356,7 +443,7 @@ export default function App() {
             <input
               type="checkbox"
               checked={includeTriads}
-              onChange={handleIncludeTriads}
+              onChange={(e) => setIncludeTriads(e.target.checked)}
             />
             Include matching triads
           </label>
@@ -365,49 +452,76 @@ export default function App() {
           </button>
         </form>
 
-        {genResult.error ? (
-          <p className="gen-error">{genResult.error}</p>
-        ) : (
-          <div className="grid">
-            {genResult.chords.map((c) => {
-              const vs = dbVoicings(c.pc, c.typeId);
-              const details = getChordDetails(c.pc, c.typeId);
-              const shapeIdx = vs.length ? (vIdx[`gen-${c.name}`] || 0) % vs.length : 0;
-              const shape = vs[shapeIdx];
-              return (
-                <div key={`gen-${c.name}`} className="chord">
-                  <div className="cname">{c.name}</div>
-                  <div className="role">{c.role}</div>
+        <div className="grid">
+          {genResult.chords.map((c) => {
+            const vs = dbVoicings(c.pc, c.typeId);
+            const details = getChordDetails(c.pc, c.typeId);
+            const shapeIdx = vs.length ? (vIdx[`gen-${c.name}`] || 0) % vs.length : 0;
+            const shape = vs[shapeIdx];
+            const cardTriad = includeTriads && getTriad(c.pc, c.typeId);
+            const triadShapes = cardTriad ? getTriadVoicings(c.pc, c.typeId, stringSet) : [];
+            const triadIdx = (vIdx[`gen-triad-${c.name}`] || 0) % 3;
+            const triadShape = triadShapes[triadIdx];
+            return (
+              <div key={`gen-${c.name}`} className="chord">
+                <div className="cname">{c.name}</div>
+                <div className="role">{c.role}</div>
+                {shape && (
+                  <FretboardDiagram
+                    voicing={shape}
+                    rootPc={c.pc}
+                    displayMode={displayMode}
+                    noteNames={details.noteNames}
+                    degreeByOffset={details.degreeByOffset}
+                    ariaLabel={`${c.name} chord diagram, variation ${shapeIdx + 1}`}
+                  />
+                )}
+                <div className="acts">
                   {shape && (
+                    <button type="button" onClick={() => strumChord(shape)}>
+                      Play
+                    </button>
+                  )}
+                  {vs.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => cycleShape(`gen-${c.name}`, vs.length)}
+                    >
+                      Other shape
+                    </button>
+                  )}
+                </div>
+                {triadShape && (
+                  <div className="card-triad">
+                    <div className="role">
+                      {c.root}
+                      {cardTriad.suffix} triad, {triadShape.label}
+                    </div>
                     <FretboardDiagram
-                      voicing={shape}
+                      voicing={triadShape}
                       rootPc={c.pc}
                       displayMode={displayMode}
                       noteNames={details.noteNames}
                       degreeByOffset={details.degreeByOffset}
-                      ariaLabel={`${c.name} chord diagram, variation ${shapeIdx + 1}`}
+                      ariaLabel={`${c.root}${cardTriad.suffix} triad, ${triadShape.label}`}
                     />
-                  )}
-                  <div className="acts">
-                    {shape && (
-                      <button type="button" onClick={() => strumChord(shape)}>
+                    <div className="acts">
+                      <button type="button" onClick={() => strumChord(triadShape)}>
                         Play
                       </button>
-                    )}
-                    {vs.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => cycleShape(`gen-${c.name}`, vs.length)}
+                        onClick={() => cycleShape(`gen-triad-${c.name}`, triadShapes.length)}
                       >
-                        Other shape
+                        Next inversion
                       </button>
-                    )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                )}
+              </div>
+            );
+          })}
+        </div>
       </section>
     </main>
   );

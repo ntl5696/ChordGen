@@ -550,6 +550,19 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.triad-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-triad {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
 .gen-form {
   display: flex;
   flex-wrap: wrap;
@@ -607,9 +620,4 @@ button:focus-visible {
   color: var(--on-accent);
   font-weight: 600;
   min-height: 42px;
-}
-
-.gen-error {
-  color: #dc2626;
-  font-weight: 500;
 }

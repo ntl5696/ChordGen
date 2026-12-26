@@ -173,47 +173,22 @@ const MINOR = [
 const FLAT_MAJ = [5, 10, 3, 8, 1, 6];
 const FLAT_MIN = [2, 7, 0, 5, 10, 3];
 
+// Common progressions, as degrees of the key
 export const PROGS = {
   major: [
-    [0, 4, 5, 3],
-    [0, 3, 4, 0],
-    [1, 4, 0],
-    [5, 3, 0, 4],
+    { name: 'Pop', degrees: [0, 4, 5, 3] },
+    { name: 'Folk and rock', degrees: [0, 3, 4, 0] },
+    { name: 'Jazz cadence', degrees: [1, 4, 0] },
+    { name: 'Pop, starting minor', degrees: [5, 3, 0, 4] },
   ],
   minor: [
-    [0, 5, 2, 6],
-    [0, 3, 4, 0],
-    [0, 6, 5, 6],
+    { name: 'Pop', degrees: [0, 5, 2, 6] },
+    { name: 'Minor folk', degrees: [0, 3, 4, 0] },
+    { name: 'Rock', degrees: [0, 6, 5, 6] },
   ],
 };
 
-let audioCtx = null;
-export function strumChord(v) {
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const t = audioCtx.currentTime;
-    let n = 0;
-    v.frets.forEach((fr, i) => {
-      if (fr < 0) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const st = t + n++ * 0.05;
-      osc.type = 'triangle';
-      osc.frequency.value = 440 * Math.pow(2, (OPEN_STR[i] + fr - 69) / 12);
-      gain.gain.setValueAtTime(0, st);
-      gain.gain.linearRampToValueAtTime(0.18, st + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.001, st + 1.8);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(st);
-      osc.stop(st + 1.9);
-    });
-  } catch {
-    // Ignore audio errors if blocked
-  }
-}
-
-function keyInfo(k, mode) {
+export function keyInfo(k, mode) {
   const flat = (mode === 'major' ? FLAT_MAJ : FLAT_MIN).includes(k);
   const N = flat ? FL : SH;
   const deg = (mode === 'major' ? MAJOR : MINOR).map(([off, q, rn]) => ({
@@ -251,24 +226,23 @@ const COLOR_TYPES = {
   dim: ['m7b5'],
 };
 
-export function generateCompatibleChords(pc, typeId, count) {
-  const K = keysFor(pc, getChordTypeMeta(typeId).base)[0];
+// Random chords whose notes all belong to the key
+export function suggestChords(k, mode, count) {
+  const K = keyInfo(k, mode);
   const scale = new Set(K.deg.map((d) => d.pc));
   const inKey = (rootPc, id) =>
     getChordTypeMeta(id).steps.every((step) => scale.has((rootPc + STEP_SEMITONES[step]) % 12));
 
   // Every triad in the key, plus the extensions that use only notes from the key
-  const pool = K.deg
-    .flatMap((d) => {
-      const root = d.name.slice(0, d.name.length - d.q.length);
-      return [
-        { root, name: d.name, pc: d.pc, typeId: d.q, role: d.rn },
-        ...COLOR_TYPES[d.q]
-          .filter((id) => inKey(d.pc, id))
-          .map((id) => ({ root, name: root + id, pc: d.pc, typeId: id, role: `${d.rn} color` })),
-      ];
-    })
-    .filter((c) => c.pc !== pc || c.typeId !== typeId);
+  const pool = K.deg.flatMap((d) => {
+    const root = d.name.slice(0, d.name.length - d.q.length);
+    return [
+      { root, name: d.name, pc: d.pc, typeId: d.q, role: d.rn },
+      ...COLOR_TYPES[d.q]
+        .filter((id) => inKey(d.pc, id))
+        .map((id) => ({ root, name: root + id, pc: d.pc, typeId: id, role: `${d.rn} color` })),
+    ];
+  });
 
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -276,5 +250,5 @@ export function generateCompatibleChords(pc, typeId, count) {
   }
 
   const safeCount = Math.max(1, Math.min(20, Number(count) || 4));
-  return { keyLabel: K.label, chords: pool.slice(0, safeCount) };
+  return pool.slice(0, safeCount);
 }

@@ -36,7 +36,8 @@ export default function FretboardDiagram({
   const used = frets.filter((x) => x > 0);
   const minF = used.length ? Math.min(...used) : 1;
   const maxF = used.length ? Math.max(...used) : 1;
-  const base = maxF <= 4 ? 1 : minF;
+  // Start at the lowest fretted note, or one fret below it when the shape spans only 1-2 frets
+  const base = maxF - minF < 2 ? Math.max(1, minF - 1) : minF;
   const numFrets = Math.max(4, maxF - base + 1);
 
   const X = (i) => 42 + i * 24;

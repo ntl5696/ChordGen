@@ -289,7 +289,7 @@ button {
 }
 
 .selected-preview {
-  flex: 0 0 210px;
+  flex: 0 1 290px;
 }
 
 .chord-info-panel {
@@ -612,7 +612,7 @@ button:focus-visible {
   accent-color: var(--accent);
 }
 
-.gen-btn {
+.main-btn {
   padding: 10px 20px;
   border-radius: 8px;
   border: none;
@@ -620,4 +620,467 @@ button:focus-visible {
   color: var(--on-accent);
   font-weight: 600;
   min-height: 42px;
+}
+
+.main-btn:disabled,
+.acts button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tabs {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 8px 2px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tab[aria-current='page'] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.plain-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-height: 42px;
+  font-size: 0.9rem;
+}
+
+.plain-btn:hover {
+  border-color: var(--accent);
+}
+
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+}
+
+.player .main-btn {
+  min-width: 88px;
+}
+
+.player-tempo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-tempo span {
+  min-width: 62px;
+}
+
+.player-tempo input {
+  accent-color: var(--accent);
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step-beats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.key-choice {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.key-choice select {
+  min-height: 42px;
+  padding: 6px 10px;
+}
+
+.prog-label {
+  margin: 18px 0 8px;
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 22px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.practice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 360px));
+  gap: 14px;
+}
+
+.practice .cname {
+  font-size: 2.4rem;
+  margin-bottom: 8px;
+}
+
+.practice svg {
+  max-width: 290px;
+}
+
+.beats {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.beat {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+}
+
+.beat.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.practice-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  color: var(--muted);
+}
+
+.practice-order button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-height: 42px;
+  font-weight: 600;
+}
+
+.practice-order [aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Playable diagrams */
+
+.main-chord svg {
+  max-width: 230px;
+}
+
+.hint {
+  margin: 2px 0 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.fret-svg.playable {
+  cursor: pointer;
+  touch-action: pan-y; /* swipe sideways to strum, up and down to scroll */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fret-svg.playable:hover .fret-string {
+  stroke: var(--accent);
+}
+
+.fret-svg [data-dot] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Find a chord by its shape */
+
+.picker {
+  margin-top: 0;
+}
+
+#h-in {
+  margin-bottom: 10px;
+}
+
+.finder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 36px;
+}
+
+.finder-board {
+  flex: 0 1 330px;
+}
+
+.finder-side {
+  flex: 1 1 300px;
+}
+
+.finder-grid {
+  display: grid;
+  grid-template-columns: 28px repeat(6, 1fr);
+}
+
+.finder-grid button {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.finder-top {
+  height: 44px;
+  font-size: 1.3rem;
+}
+
+.finder-top.muted {
+  color: var(--mute-red);
+}
+
+.finder-fret {
+  align-self: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.finder-grid .finder-cell {
+  height: 50px;
+  display: grid;
+  place-items: center;
+  /* the string down the middle, on the board */
+  background: linear-gradient(var(--board-line), var(--board-line)) center / 1.5px 100% no-repeat var(--board-bg);
+  border-bottom: 1.5px solid var(--board-line);
+}
+
+.finder-grid .finder-cell.nut {
+  border-top: 4px solid var(--ink);
+}
+
+.finder-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--dot-text);
+}
+
+.finder-cell[aria-pressed='true'] .finder-dot {
+  background: var(--dot-tone);
+  border: 1.5px solid var(--dot-stroke);
+}
+
+@media (hover: hover) {
+  .finder-cell[aria-pressed='false']:hover .finder-dot {
+    border: 1.5px dashed var(--accent);
+  }
+}
+
+.finder-move {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 0 28px;
+}
+
+.finder-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.finder-tools input {
+  width: 190px;
+}
+
+.finder-name {
+  font: 700 2.6rem/1.1 'Fraunces', Georgia, serif;
+}
+
+.finder-name small {
+  margin-left: 12px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.finder-result .sub {
+  margin: 4px 0;
+}
+
+.finder-notes {
+  margin: 0 0 14px;
+}
+
+.plain-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Hover and press */
+
+button:not(:disabled) {
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@media (hover: hover) {
+  .pick:hover,
+  .key:hover,
+  .var-btn:hover,
+  .practice-order button:hover {
+    border-color: var(--accent);
+  }
+
+  .mode-btn:not([aria-pressed='true']):hover,
+  .tab:hover {
+    color: var(--ink);
+  }
+
+  .main-btn:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  }
+}
+
+/* Reordering the progression */
+
+.steps .chord {
+  position: relative;
+}
+
+.grip {
+  cursor: grab;
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.drop-before::before,
+.drop-after::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.drop-before::before {
+  left: -10px;
+}
+
+.drop-after::before {
+  right: -10px;
+}
+
+.beat.now {
+  transform: scale(1.3);
+}
+
+.notice {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.notice-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  pointer-events: auto;
+}
+
+.notice-box button {
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Keep Play and the tempo in reach while scrolling a long progression */
+@media (min-width: 760px) {
+  .player {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 0;
+    margin-top: -10px;
+    background: var(--paper);
+  }
+}
+
+@media (max-width: 480px) {
+  .practice .chord {
+    padding: 10px 6px;
+  }
+
+  .practice .cname {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { onStrum, pluckString } from '../utils/audio';
 import { OPEN_STR, SH } from '../utils/musicTheory';
 
 const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
@@ -21,6 +23,22 @@ function getLabelFontSize(text) {
   return 11.5;
 }
 
+const stringX = (i) => 42 + i * 24;
+const WIDTH = 180;
+
+function ringString(svg, string, delay = 0) {
+  if (!svg || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const swing = [0, 2.4, -2, 1.5, -1.1, 0.7, -0.4, 0].map((x) => ({ transform: `translateX(${x}px)` }));
+  svg.querySelectorAll('.fret-string')[string]?.animate(swing, { duration: 520, delay });
+  svg
+    .querySelector(`[data-dot="${string}"]`)
+    ?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], {
+      duration: 260,
+      delay,
+      easing: 'ease-out',
+    });
+}
+
 export default function FretboardDiagram({
   voicing,
   rootPc,
@@ -28,8 +46,64 @@ export default function FretboardDiagram({
   noteNames = SH,
   degreeByOffset,
   ariaLabel = 'Chord diagram',
+  playable = true, // strum by dragging across the strings
+  ring = null, // pass a new value to show the whole chord sounding
 }) {
+  const svgRef = useRef(null);
+  const lastString = useRef(null);
+  const shapeKey = voicing?.frets?.join();
+
+  useEffect(() => {
+    if (!shapeKey) return undefined;
+    return onStrum((strummed) => {
+      if (strummed.frets.join() !== shapeKey) return;
+      let n = 0;
+      strummed.frets.forEach((fret, i) => {
+        if (fret >= 0) ringString(svgRef.current, i, n++ * 50);
+      });
+    });
+  }, [shapeKey]);
+
+  useEffect(() => {
+    if (!ring || !shapeKey) return;
+    shapeKey.split(',').forEach((fret, i) => {
+      if (Number(fret) >= 0) ringString(svgRef.current, i, i * 15);
+    });
+  }, [ring]);
+
   if (!voicing || !voicing.frets) return null;
+
+  const pluck = (i) => {
+    if (voicing.frets[i] < 0) return;
+    pluckString(i, voicing.frets[i]);
+    ringString(svgRef.current, i);
+  };
+
+  const pointerString = (e) => {
+    const box = svgRef.current.getBoundingClientRect();
+    const x = ((e.clientX - box.left) / box.width) * WIDTH;
+    return Math.max(0, Math.min(5, Math.round((x - stringX(0)) / 24)));
+  };
+
+  const strumHandlers = playable && {
+    onPointerDown: (e) => {
+      if (e.button !== 0) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      lastString.current = pointerString(e);
+      pluck(lastString.current);
+    },
+    onPointerMove: (e) => {
+      if (lastString.current === null) return;
+      const target = pointerString(e);
+      // A fast drag can skip strings between two events, so sound each one crossed
+      while (lastString.current !== target) {
+        lastString.current += Math.sign(target - lastString.current);
+        pluck(lastString.current);
+      }
+    },
+    onPointerUp: () => { lastString.current = null; },
+    onPointerCancel: () => { lastString.current = null; },
+  };
 
   const frets = voicing.frets;
   const fingers = voicing.fingers || [];
@@ -40,9 +114,8 @@ export default function FretboardDiagram({
   const base = maxF - minF < 2 ? Math.max(1, minF - 1) : minF;
   const numFrets = Math.max(4, maxF - base + 1);
 
-  const X = (i) => 42 + i * 24;
+  const X = stringX;
   const Y = (r) => 34 + r * 32;
-  const width = 180;
   const height = Y(numFrets) + 26;
 
   // Normalize barres from either new `barres` array or legacy `bar`/`barFret` fields
@@ -55,8 +128,10 @@ export default function FretboardDiagram({
 
   return (
     <svg
-      className="fret-svg"
-      viewBox={`0 0 ${width} ${height}`}
+      ref={svgRef}
+      className={playable ? 'fret-svg playable' : 'fret-svg'}
+      {...strumHandlers}
+      viewBox={`0 0 ${WIDTH} ${height}`}
       role="img"
       aria-label={ariaLabel}
     >
@@ -156,7 +231,7 @@ export default function FretboardDiagram({
         });
 
         return (
-          <g key={`d-${i}`}>
+          <g key={`d-${i}`} data-dot={i}>
             <circle
               className={isRoot ? 'fret-dot root' : 'fret-dot'}
               cx={X(i)}

@@ -1,16 +1,19 @@
 # ChordGen
 
-Explore guitar chords, see how they fit into different keys, and find chords that work well together.
+Look up guitar chords, write progressions with them, and practice playing them.
 
 ## Features
 
 - Choose a root note and chord type to view its notes, intervals, and guitar voicings.
+- Know a shape but not its name? Tap it onto the fretboard, or type it like `x32010`, to find out.
 - Switch fretboard labels between finger numbers, note names, and scale degrees.
-- Preview chord strums and browse alternate fingerings.
+- Strum any diagram by dragging across its strings, and browse alternate fingerings.
 - Find keys that use the selected chord and explore the other chords in each key.
 - Learn each chord's triad in all three inversions on any set of three neighbouring strings.
 - Switch a key's chords between full shapes and triads.
-- Generate compatible chords, with an option to show the matching triad for each.
+- Build a progression, set the beats and tempo, and loop it with a metronome. It's saved in your browser.
+- Start from a key, a well-known progression, or randomly suggested chords that fit the key.
+- Practice your progression with the current and next chord shown large.
 - Toggle light and dark themes; your theme preference is saved in your browser.
 
 ## Run locally
